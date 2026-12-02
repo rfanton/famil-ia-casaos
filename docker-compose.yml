@@ -63,8 +63,17 @@ services:
     ports:
       - "3333:3000"
     volumes:
-      # Persiste SESSION_SECRET, API_VAULT_SECRET e a senha inicial do admin.
+      # Persiste SESSION_SECRET e API_VAULT_SECRET (gerados no 1º boot).
       - /DATA/AppData/famil_ia/web-secrets:/app/data
+    # ─────────────────────────────────────────────────────────────────────────
+    # REDEFINIR o administrador (ex.: esqueceu a senha): descomente o bloco
+    # abaixo, ajuste os valores, reinicie UMA vez e depois volte a comentar
+    # (se ficar descomentado, a senha é reaplicada a cada boot).
+    # ─────────────────────────────────────────────────────────────────────────
+    # environment:
+    #   INITIAL_ADMIN_EMAIL: "novo-admin@exemplo.com"
+    #   INITIAL_ADMIN_PASSWORD: "NovaSenhaForte123"
+    #   INITIAL_ADMIN_NAME: "Administrador"
     networks:
       - familia_net
 

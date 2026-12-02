@@ -10,13 +10,21 @@ Repositório público com o `docker-compose.yml` e o ícone do **FAMIL_IA**, pro
 3. Instale. Não há segredos para preencher.
 4. Acesse em `http://IP-DO-CASAOS:3333`.
 
-## Login inicial
-- E-mail: `admin@familia.local`
-- Senha: **gerada automaticamente no 1º boot** e impressa no log do container `familia_web` com a linha `Senha inicial do admin: ...`. Troque a senha após o primeiro login.
+## Primeiro acesso (administrador)
+No primeiro acesso — enquanto ainda **não existir administrador** — a tela pede para **cadastrar um e-mail e uma senha do administrador**. Após cadastrar você já entra direto, e nos boots seguintes essa opção **desaparece** (passa a valer a tela de login normal).
+
+## Redefinir o administrador (opcional)
+Se precisar redefinir o e-mail/senha do administrador, descomente no `docker-compose.yml`:
+```yaml
+    environment:
+      INITIAL_ADMIN_EMAIL: "novo-admin@exemplo.com"
+      INITIAL_ADMIN_PASSWORD: "NovaSenhaForte123"
+```
+Reinicie **uma vez** e depois **volte a comentar** (se ficar descomentado, a senha é reaplicada a cada boot).
 
 ## Como funcionam os segredos (sem nada no compose)
 - **Glue interno** (URLs `postgres`/`codex-api`, usuário/nome do banco, `CODEX_API_TOKEN` interno, modelo padrão) vem **embutido nas imagens** — só circula na rede Docker privada.
-- **Segredos reais** (`SESSION_SECRET`, `API_VAULT_SECRET` e a senha inicial do admin) são **gerados no 1º boot** e guardados em `/DATA/AppData/famil_ia/web-secrets`.
+- **Segredos reais** (`SESSION_SECRET` e `API_VAULT_SECRET`) são **gerados no 1º boot** e guardados em `/DATA/AppData/famil_ia/web-secrets`.
 - O PostgreSQL usa `POSTGRES_HOST_AUTH_METHOD=trust` porque **a porta não é publicada** (apenas o `3333` fica exposto). Rede isolada.
 
 ## Volumes / backup
