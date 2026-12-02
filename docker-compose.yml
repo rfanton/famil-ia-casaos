@@ -3,7 +3,7 @@ x-casaos:
   scheme: http
   index: /
   port_map: "3333"
-  icon: https://raw.githubusercontent.com/rfanton/famil-ia-casaos/main/icon.png
+  icon: https://raw.githubusercontent.com/rfanton/famil-ia-casaos/main/icon.svg?v=2
   category: AI
   developer: rfanton
   author: rfanton
