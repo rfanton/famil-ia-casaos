@@ -20,18 +20,18 @@ x-casaos:
     en_US: Private family AI assistant
     pt_BR: Assistente privado da família
 
+# Copy & run: nenhum segredo aqui. Glue interno vem embutido nas imagens e os
+# segredos reais são gerados no 1º boot e guardados em /DATA/AppData/famil_ia/web-secrets.
 services:
   postgres:
     image: postgres:16-alpine
     container_name: familia_postgres
     restart: unless-stopped
     environment:
-      # ⚠️ ALTERE antes de usar em produção
       POSTGRES_USER: "familia_user"
-      # ⚠️ ALTERE esta senha antes de usar em produção (mantenha igual no DATABASE_URL abaixo)
-      POSTGRES_PASSWORD: "changeme_db_password"
-      # ⚠️ ALTERE este nome de banco se necessário
       POSTGRES_DB: "familia_db"
+      # Rede interna isolada (porta não publicada): auth sem senha é suficiente.
+      POSTGRES_HOST_AUTH_METHOD: "trust"
     volumes:
       - /DATA/AppData/famil_ia/postgres:/var/lib/postgresql/data
     healthcheck:
@@ -46,12 +46,6 @@ services:
     image: rafaelfanton2/codex-api:latest
     container_name: codex-api
     restart: unless-stopped
-    environment:
-      # ⚠️ ALERTA: gere um token seguro e mantenha idêntico no familia-web abaixo
-      CODEX_API_TOKEN: "changeme_internal_codex_token"
-      PORT: "8000"
-      DATA_DIR: "/data"
-      LOG_LEVEL: "debug"
     volumes:
       - /DATA/AppData/famil_ia/codex-auth:/data
     networks:
@@ -68,30 +62,13 @@ services:
         condition: service_started
     ports:
       - "3333:3000"
-    environment:
-      # ⚠️ Use a MESMA senha definida em POSTGRES_PASSWORD acima
-      DATABASE_URL: "postgresql://familia_user:changeme_db_password@postgres:5432/familia_db?schema=public"
-      # ⚠️ ALERTA: gere uma chave secreta (mín. 32 caracteres) e altere antes de usar
-      SESSION_SECRET: "changeme_session_secret_at_least_32_chars_long"
-      # ⚠️ Chave-mestra do cofre de APIs (AES-256-GCM). Gere com: openssl rand -hex 32
-      # Não altere após cadastrar tokens no cofre.
-      API_VAULT_SECRET: "changeme_api_vault_secret_openssl_rand_hex_32"
-      AI_GATEWAY_MODE: "real"
-      CODEX_API_URL: "http://codex-api:8000"
-      CODEX_API_MODEL: "gpt-6.2-sol"
-      # ⚠️ Deve ser idêntico ao CODEX_API_TOKEN do codex-api acima
-      CODEX_API_TOKEN: "changeme_internal_codex_token"
-      CODEX_API_TIMEOUT_MS: "45000"
-      CONTEXT_MAX_RECENT_MESSAGES: "6"
-      CONTEXT_SUMMARY_TRIGGER_COUNT: "8"
-      INITIAL_ADMIN_NAME: "Administrador Geral"
-      INITIAL_ADMIN_EMAIL: "admin@familia.local"
-      # ⚠️ ALTERE a senha do admin inicial antes de usar em produção
-      INITIAL_ADMIN_PASSWORD: "Admin@123456"
-      LOG_LEVEL: "debug"
+    volumes:
+      # Persiste SESSION_SECRET, API_VAULT_SECRET e a senha inicial do admin.
+      - /DATA/AppData/famil_ia/web-secrets:/app/data
     networks:
       - familia_net
 
 networks:
   familia_net:
     driver: bridge
+
